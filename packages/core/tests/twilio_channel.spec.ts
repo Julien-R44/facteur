@@ -19,16 +19,19 @@ function mockTwilioApi() {
   }))
 }
 
+const twilioEnv = ['TWILIO_REGION', 'TWILIO_EDGE', 'TWILIO_ACCOUNT_SID', 'TWILIO_AUTH_TOKEN']
+
 test.group('Twilio channel | client', (group) => {
   group.each.setup(() => {
-    const { TWILIO_REGION, TWILIO_EDGE } = process.env
-    delete process.env.TWILIO_REGION
-    delete process.env.TWILIO_EDGE
+    const original = Object.fromEntries(twilioEnv.map((name) => [name, process.env[name]]))
+    for (const name of twilioEnv) delete process.env[name]
 
     return () => {
       mock.restoreAll()
-      if (TWILIO_REGION !== undefined) process.env.TWILIO_REGION = TWILIO_REGION
-      if (TWILIO_EDGE !== undefined) process.env.TWILIO_EDGE = TWILIO_EDGE
+      for (const name of twilioEnv) {
+        if (original[name] === undefined) delete process.env[name]
+        else process.env[name] = original[name]
+      }
     }
   })
 
@@ -78,16 +81,59 @@ test.group('Twilio channel | client', (group) => {
     assert.equal(new URL(options.uri).hostname, 'api.dublin.ie1.twilio.com')
   })
 
-  test('sends requests to a region set without an edge', async ({ assert }) => {
-    const request = mockTwilioApi()
+  test('refuses a region without an edge', ({ assert }) => {
+    assert.throws(
+      () => twilioChannel({ accountSid, authToken: 'auth-token', region: 'ie1' }),
+      'The Twilio region "ie1" requires an edge location. Set the "edge" option or the TWILIO_EDGE environment variable',
+    )
+  })
 
-    await twilioChannel({ accountSid, authToken: 'auth-token', region: 'au1' }).send({
+  test('falls back to the region and edge environment variables', async ({ assert }) => {
+    const request = mockTwilioApi()
+    process.env.TWILIO_REGION = 'ie1'
+    process.env.TWILIO_EDGE = 'dublin'
+
+    await twilioChannel({ accountSid, authToken: 'auth-token' }).send({ message, targets })
+    await twilioChannel({ accountSid, authToken: 'auth-token', region: 'ie1' }).send({
       message,
       targets,
     })
 
+    const hostnames = request.mock.calls.map(
+      (call) => new URL((call.arguments[0] as Record<string, any>).uri).hostname,
+    )
+    assert.deepEqual(hostnames, ['api.dublin.ie1.twilio.com', 'api.dublin.ie1.twilio.com'])
+  })
+
+  test('prefers the configured region and edge over the environment', async ({ assert }) => {
+    const request = mockTwilioApi()
+    process.env.TWILIO_REGION = 'us1'
+    process.env.TWILIO_EDGE = 'ashburn'
+
+    await twilioChannel({
+      accountSid,
+      authToken: 'auth-token',
+      region: 'ie1',
+      edge: 'dublin',
+    }).send({ message, targets })
+
     const [options] = request.mock.calls[0]!.arguments as [Record<string, any>]
-    assert.equal(new URL(options.uri).hostname, 'api.au1.twilio.com')
+    assert.equal(new URL(options.uri).hostname, 'api.dublin.ie1.twilio.com')
+  })
+
+  test('never falls back to the auth token when the API key is empty', async ({ assert }) => {
+    const request = mockTwilioApi()
+    process.env.TWILIO_AUTH_TOKEN = 'environment-auth-token'
+
+    await assert.rejects(
+      () =>
+        twilioChannel({ accountSid, apiKey: '', apiSecret: 'key-secret' }).send({
+          message,
+          targets,
+        }),
+      'username is required',
+    )
+    assert.equal(request.mock.callCount(), 0)
   })
 })
 

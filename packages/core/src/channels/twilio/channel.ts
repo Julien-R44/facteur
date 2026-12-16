@@ -7,6 +7,7 @@ import type { TwilioMessage } from './message.ts'
 
 import { kTargetSymbol, type Channel, type ChannelSendParams } from '../../types/index.ts'
 import { errors } from '../../errors/index.ts'
+import { E_TWILIO_EDGE_REQUIRED } from './errors.ts'
 
 type TwilioClientOptions = NonNullable<Parameters<typeof Twilio>[2]>
 
@@ -24,9 +25,14 @@ export class TwilioChannel implements Channel<TwilioConfig, TwilioMessage, any, 
     if (config.region) options.region = config.region
     if (config.edge) options.edge = config.edge
 
-    this.#client = config.apiKey
-      ? Twilio(config.apiKey, config.apiSecret, options)
-      : Twilio(config.accountSid, config.authToken, options)
+    if (config.region && !config.edge && !process.env.TWILIO_EDGE) {
+      throw new E_TWILIO_EDGE_REQUIRED([config.region])
+    }
+
+    this.#client =
+      config.apiKey !== undefined
+        ? Twilio(config.apiKey, config.apiSecret, options)
+        : Twilio(config.accountSid, config.authToken, options)
   }
 
   async send(options: ChannelSendParams<TwilioMessage, TwilioTargets>) {

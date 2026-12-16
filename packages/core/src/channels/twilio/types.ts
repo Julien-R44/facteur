@@ -34,8 +34,8 @@ export interface TwilioOptions {
   accountSid: string
 
   /**
-   * Twilio Region that processes the requests, e.g. `ie1` or `au1`. The
-   * credentials must be created in that region.
+   * Twilio Region that processes the requests, e.g. `ie1`. Requires `edge`,
+   * and credentials created in that Region.
    *
    * Defaults to the `TWILIO_REGION` environment variable, then to `us1`.
    *
@@ -44,7 +44,8 @@ export interface TwilioOptions {
   region?: string
 
   /**
-   * Twilio Edge Location the requests go through, e.g. `dublin` or `sydney`.
+   * Twilio Edge Location of the API domain, e.g. `dublin` for the `ie1`
+   * Region (`api.dublin.ie1.twilio.com`).
    *
    * Defaults to the `TWILIO_EDGE` environment variable.
    *

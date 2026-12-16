@@ -24,10 +24,6 @@ export const facteur = createFacteur({
       // apiKey: 'your-twilio-api-key-sid',
       // apiSecret: 'your-twilio-api-key-secret',
 
-      // Twilio Region and Edge Location to send the requests to
-      region: 'ie1',
-      edge: 'dublin',
-
       // Default phone number to send messages from
       from: '+1234567890',
 
@@ -58,8 +54,8 @@ export const facteur = createFacteur({
 - **`accountSid`** (required): Your Twilio account SID
 - **`authToken`**: Your Twilio authentication token. Required unless you set `apiKey` and `apiSecret`
 - **`apiKey`** and **`apiSecret`**: An API key SID (`SK...`) and its secret, used instead of `authToken`
-- **`region`** (optional): The [Twilio Region](https://www.twilio.com/docs/global-infrastructure) that processes the requests, such as `ie1` or `au1`. Defaults to the `TWILIO_REGION` environment variable, then to `us1`
-- **`edge`** (optional): The [Edge Location](https://www.twilio.com/docs/global-infrastructure/edge-locations) the requests go through, such as `dublin` or `sydney`. Defaults to the `TWILIO_EDGE` environment variable
+- **`region`** (optional): The [Twilio Region](https://www.twilio.com/docs/global-infrastructure) that processes the requests, such as `ie1`. Requires `edge`. Defaults to the `TWILIO_REGION` environment variable, then to `us1`
+- **`edge`** (optional): The [Edge Location](https://www.twilio.com/docs/global-infrastructure/edge-locations) of the API domain, such as `dublin` for `ie1`. Defaults to the `TWILIO_EDGE` environment variable
 - **`from`** (optional): Default phone number to send messages from
 - **`messagingServiceSid`** (optional): Twilio messaging service SID (recommended)
 - **`alphanumericSender`** (optional): Alphanumeric sender for supported regions
@@ -70,17 +66,22 @@ export const facteur = createFacteur({
 
 ### Regions
 
-Twilio keeps the data of a non-US Region in that Region, and only accepts credentials created there. To send through Ireland, for example, create an API key in the IE1 Region and pass it with `region` and `edge`:
+By default, Twilio processes and stores your messages in the US1 Region. To use another Region, such as IE1 (Ireland), set both `region` and `edge`: the channel then sends its requests to `api.dublin.ie1.twilio.com`. A `region` without an `edge` throws `E_TWILIO_EDGE_REQUIRED`, because Twilio processes the requests of the Region-only domain (`api.ie1.twilio.com`) in US1 and [has retired those domains](https://www.twilio.com/docs/global-infrastructure/api-domain-migration-guide).
+
+Credentials are Region-specific: [create an API key in the target Region](https://www.twilio.com/docs/global-infrastructure/messaging-api-with-twilio-regions) and use it with your account SID.
 
 ```ts
 twilioChannel({
   accountSid: process.env.TWILIO_ACCOUNT_SID!,
   apiKey: process.env.TWILIO_API_KEY_SID!,
   apiSecret: process.env.TWILIO_API_KEY_SECRET!,
+  messagingServiceSid: process.env.TWILIO_MESSAGING_SERVICE_SID!,
   region: 'ie1',
   edge: 'dublin',
 })
 ```
+
+Programmable Messaging is not available in every Region, and some messaging features, senders and options differ outside US1. Check [regional product availability](https://www.twilio.com/docs/global-infrastructure/regional-product-and-feature-availability) and the [IE1 messaging features](https://www.twilio.com/docs/global-infrastructure/messaging-eu-feature-availability) before you move. The edge in the domain does not pin the network path your requests take; see [Understanding Edge Locations](https://www.twilio.com/docs/global-infrastructure/understanding-edge-locations).
 
 ## Targets
 
