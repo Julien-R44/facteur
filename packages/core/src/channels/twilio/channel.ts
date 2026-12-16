@@ -8,6 +8,8 @@ import type { TwilioMessage } from './message.ts'
 import { kTargetSymbol, type Channel, type ChannelSendParams } from '../../types/index.ts'
 import { errors } from '../../errors/index.ts'
 
+type TwilioClientOptions = NonNullable<Parameters<typeof Twilio>[2]>
+
 export function twilioChannel(config: TwilioConfig) {
   return new TwilioChannel(config)
 }
@@ -18,7 +20,13 @@ export class TwilioChannel implements Channel<TwilioConfig, TwilioMessage, any, 
   #client: Twilio.Twilio
 
   constructor(private config: TwilioConfig) {
-    this.#client = new (Twilio as any)(config.accountSid, config.authToken)
+    const options: TwilioClientOptions = { accountSid: config.accountSid }
+    if (config.region) options.region = config.region
+    if (config.edge) options.edge = config.edge
+
+    this.#client = config.apiKey
+      ? Twilio(config.apiKey, config.apiSecret, options)
+      : Twilio(config.accountSid, config.authToken, options)
   }
 
   async send(options: ChannelSendParams<TwilioMessage, TwilioTargets>) {

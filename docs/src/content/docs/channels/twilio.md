@@ -20,6 +20,14 @@ export const facteur = createFacteur({
       accountSid: 'your-twilio-account-sid',
       authToken: 'your-twilio-auth-token',
 
+      // Or authenticate with an API key instead of the auth token
+      // apiKey: 'your-twilio-api-key-sid',
+      // apiSecret: 'your-twilio-api-key-secret',
+
+      // Twilio Region and Edge Location to send the requests to
+      region: 'ie1',
+      edge: 'dublin',
+
       // Default phone number to send messages from
       from: '+1234567890',
 
@@ -48,7 +56,10 @@ export const facteur = createFacteur({
 ## Configuration Options
 
 - **`accountSid`** (required): Your Twilio account SID
-- **`authToken`** (required): Your Twilio authentication token
+- **`authToken`**: Your Twilio authentication token. Required unless you set `apiKey` and `apiSecret`
+- **`apiKey`** and **`apiSecret`**: An API key SID (`SK...`) and its secret, used instead of `authToken`
+- **`region`** (optional): The [Twilio Region](https://www.twilio.com/docs/global-infrastructure) that processes the requests, such as `ie1` or `au1`. Defaults to the `TWILIO_REGION` environment variable, then to `us1`
+- **`edge`** (optional): The [Edge Location](https://www.twilio.com/docs/global-infrastructure/edge-locations) the requests go through, such as `dublin` or `sydney`. Defaults to the `TWILIO_EDGE` environment variable
 - **`from`** (optional): Default phone number to send messages from
 - **`messagingServiceSid`** (optional): Twilio messaging service SID (recommended)
 - **`alphanumericSender`** (optional): Alphanumeric sender for supported regions
@@ -56,6 +67,20 @@ export const facteur = createFacteur({
 - **`debugTo`** (optional): In debug mode, redirect all messages to this number
 - **`shortenUrls`** (optional): Enable automatic URL shortening
 - **`ignoredErrorCodes`** (optional): List of Twilio error codes to ignore (use `'*'` to ignore all errors)
+
+### Regions
+
+Twilio keeps the data of a non-US Region in that Region, and only accepts credentials created there. To send through Ireland, for example, create an API key in the IE1 Region and pass it with `region` and `edge`:
+
+```ts
+twilioChannel({
+  accountSid: process.env.TWILIO_ACCOUNT_SID!,
+  apiKey: process.env.TWILIO_API_KEY_SID!,
+  apiSecret: process.env.TWILIO_API_KEY_SECRET!,
+  region: 'ie1',
+  edge: 'dublin',
+})
+```
 
 ## Targets
 
