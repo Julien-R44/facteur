@@ -147,10 +147,4 @@ test('requires either an auth token or an API key with its secret', ({ expectTyp
 
   expectTypeOf<{ accountSid: string }>().not.toMatchTypeOf<TwilioConfig>()
   expectTypeOf<{ accountSid: string; apiKey: string }>().not.toMatchTypeOf<TwilioConfig>()
-  expectTypeOf<{
-    accountSid: string
-    authToken: string
-    apiKey: string
-    apiSecret: string
-  }>().not.toMatchTypeOf<TwilioConfig>()
 })

@@ -12,3 +12,7 @@ export const E_TWILIO_EDGE_REQUIRED = createError<[region: string]>(
   'E_TWILIO_EDGE_REQUIRED',
   500,
 )
+
+export const errors = {
+  E_TWILIO_EDGE_REQUIRED,
+}

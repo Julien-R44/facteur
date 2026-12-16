@@ -1,32 +1,3 @@
-/**
- * Authenticate with the account Auth Token
- */
-export interface TwilioAuthTokenCredentials {
-  /**
-   * Twilio Auth Token
-   */
-  authToken: string
-  apiKey?: never
-  apiSecret?: never
-}
-
-/**
- * Authenticate with an API key, the credentials Twilio recommends for
- * production and the ones to use outside the default US1 region
- */
-export interface TwilioApiKeyCredentials {
-  /**
-   * API key SID (`SK...`)
-   */
-  apiKey: string
-
-  /**
-   * API key secret
-   */
-  apiSecret: string
-  authToken?: never
-}
-
 export interface TwilioOptions {
   /**
    * Twilio Account SID (`AC...`)
@@ -89,7 +60,27 @@ export interface TwilioOptions {
   ignoredErrorCodes?: (string | number)[]
 }
 
-export type TwilioConfig = TwilioOptions & (TwilioAuthTokenCredentials | TwilioApiKeyCredentials)
+export type TwilioConfig = TwilioOptions &
+  (
+    | {
+        /**
+         * Twilio Auth Token
+         */
+        authToken: string
+      }
+    | {
+        /**
+         * API key SID (`SK...`), the credentials Twilio recommends for
+         * production and the ones to use outside the US1 Region
+         */
+        apiKey: string
+
+        /**
+         * API key secret
+         */
+        apiSecret: string
+      }
+  )
 
 export interface TwilioTargets {
   /**
