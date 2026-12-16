@@ -1,13 +1,28 @@
-export interface TwilioConfig {
+export interface TwilioOptions {
   /**
-   * Twilio Account SID
+   * Twilio Account SID (`AC...`)
    */
   accountSid: string
 
   /**
-   * Twilio Auth Token
+   * Twilio Region that processes the requests, e.g. `ie1`. Requires `edge`,
+   * and credentials created in that Region.
+   *
+   * Defaults to the `TWILIO_REGION` environment variable, then to `us1`.
+   *
+   * @see https://www.twilio.com/docs/global-infrastructure
    */
-  authToken: string
+  region?: string
+
+  /**
+   * Twilio Edge Location of the API domain, e.g. `dublin` for the `ie1`
+   * Region (`api.dublin.ie1.twilio.com`).
+   *
+   * Defaults to the `TWILIO_EDGE` environment variable.
+   *
+   * @see https://www.twilio.com/docs/global-infrastructure/edge-locations
+   */
+  edge?: string
 
   /**
    * Default phone number to send messages from
@@ -44,6 +59,28 @@ export interface TwilioConfig {
    */
   ignoredErrorCodes?: (string | number)[]
 }
+
+export type TwilioConfig = TwilioOptions &
+  (
+    | {
+        /**
+         * Twilio Auth Token
+         */
+        authToken: string
+      }
+    | {
+        /**
+         * API key SID (`SK...`), the credentials Twilio recommends for
+         * production and the ones to use outside the US1 Region
+         */
+        apiKey: string
+
+        /**
+         * API key secret
+         */
+        apiSecret: string
+      }
+  )
 
 export interface TwilioTargets {
   /**
