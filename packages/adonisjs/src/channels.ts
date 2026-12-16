@@ -113,7 +113,7 @@ export const channels: {
       const { knexAdapter } = await import('@facteurjs/core/database/adapters/knex')
       return databaseChannel({
         adapter: knexAdapter({
-          connection: db.connection(connectionName).getWriteClient(),
+          connection: () => db.connection(connectionName).getWriteClient(),
           tableNames: {
             notifications: config?.tableNames?.notifications || 'notifications',
             preferences: config?.tableNames?.preferences || 'notification_preferences',
