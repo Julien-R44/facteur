@@ -103,9 +103,10 @@ test.group('Database channel | Lucid connection', () => {
   }) => {
     const { db, send } = await setupApp(cleanup)
 
+    await send()
     await db.manager.closeAll()
     await send()
 
-    assert.lengthOf(await db.from('notifications'), 1)
+    assert.lengthOf(await db.from('notifications'), 2)
   })
 })
